@@ -1,0 +1,31 @@
+{
+  "name": "ecom_user_events_connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+
+    "database.hostname": "localhost",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "abc",
+    "database.dbname": "ecom",
+    "database.server.name": "user_events",
+    "topic.prefix": "user_events",
+    "table.include.list": "public.user_events",
+    "plugin.name": "pgoutput",
+
+    "slot.name": "user_events_slot_2",
+
+    "decimal.handling.mode": "double",
+    "time.precision.mode": "connect",
+
+    "tombstones.on.delete": "false",
+
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false",
+
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "true",
+    "transforms.unwrap.delete.handling.mode": "rewrite"
+  }
+}

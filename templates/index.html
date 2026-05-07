@@ -1,0 +1,1207 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Event Simulator</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        input, select {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #log {
+            margin-top: 20px;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Event Generator</h2>
+
+    <input type="number" id="user_id" placeholder="User ID" />
+
+    <input type="text" id="product_id" placeholder="Product ID (e.g. product_1)" />
+
+    <select id="event_type">
+        <option value="view">View</option>
+        <option value="add_to_cart">Add to Cart</option>
+        <option value="purchase">Purchase</option>
+    </select>
+
+    <br>
+
+    <button onclick="sendEvent()">Send Event</button>
+    <button onclick="startAuto()">Auto Generate</button>
+    <button onclick="stopAuto()">Stop</button>
+
+    <div id="log"></div>
+</div>
+
+<script>
+    let interval = null;
+
+    function logMessage(msg, type="success") {
+        const log = document.getElementById("log");
+        const p = document.createElement("p");
+        p.className = type;
+        p.innerText = msg;
+        log.prepend(p);
+    }
+
+    function sendEvent() {
+        const data = {
+            user_id: parseInt(document.getElementById("user_id").value) || Math.floor(Math.random()*1000),
+            product_id: document.getElementById("product_id").value || "product_" + Math.floor(Math.random()*100),
+            event_type: document.getElementById("event_type").value
+        };
+
+        fetch("/create_event", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.error) {
+                logMessage("Error: " + res.error, "error");
+            } else {
+                logMessage("✔ Event sent: " + JSON.stringify(data));
+            }
+        })
+        .catch(err => {
+            logMessage("Request failed", "error");
+        });
+    }
+
+    function startAuto() {
+        if (interval) return;
+
+        interval = setInterval(() => {
+            const eventTypes = ["view", "add_to_cart", "purchase"];
+            const weights = [0.8, 0.15, 0.05];
+
+            function weightedRandom() {
+                const r = Math.random();
+                if (r < weights[0]) return eventTypes[0];
+                if (r < weights[0] + weights[1]) return eventTypes[1];
+                return eventTypes[2];
+            }
+
+            const data = {
+                user_id: Math.floor(Math.random()*1000),
+                product_id: "product_" + Math.floor(Math.random()*100),
+                event_type: weightedRandom()
+            };
+
+            fetch("/create_event", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            });
+
+        }, 200); // 5 events/sec
+    }
+
+    function stopAuto() {
+        clearInterval(interval);
+        interval = null;
+        logMessage("Auto generation stopped");
+    }
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopPulse — Event Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f12;
+    --bg2: #16181d;
+    --bg3: #1e2028;
+    --surface: #252830;
+    --surface2: #2e3240;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f1f5;
+    --text2: #9a9eb0;
+    --text3: #5c6075;
+    --accent: #7c6fff;
+    --accent2: #5e54c7;
+    --green: #30d98a;
+    --green2: #1a7f52;
+    --red: #ff5f6d;
+    --amber: #f5a623;
+    --teal: #1dd1c8;
+    --pink: #ff7eb3;
+    --card-radius: 16px;
+    --pill-radius: 100px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 64px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .user-panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--pill-radius);
+    padding: 6px 16px 6px 6px;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-right: 4px;
+  }
+
+  .user-id-input {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 60px;
+    text-align: center;
+  }
+
+  .user-id-input:focus {
+    color: var(--accent);
+  }
+
+  .btn-randomuser {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-randomuser:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* MAIN LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 0;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* SHOP AREA */
+  .shop {
+    padding: 32px 40px;
+    overflow-y: auto;
+  }
+
+  .shop-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .shop-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .shop-subtitle {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: var(--pill-radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* PRODUCT GRID */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  /* PRODUCT CARD */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border2);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+
+  .card.viewed {
+    border-color: rgba(124, 111, 255, 0.4);
+  }
+
+  .card.carted {
+    border-color: rgba(29, 209, 200, 0.4);
+  }
+
+  .card.purchased {
+    border-color: rgba(48, 217, 138, 0.4);
+  }
+
+  /* PROMO BADGE */
+  .promo-strip {
+    padding: 7px 14px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .promo-strip.flash {
+    background: linear-gradient(90deg, rgba(245, 166, 35, 0.18) 0%, rgba(245, 166, 35, 0.06) 100%);
+    color: var(--amber);
+    border-bottom: 1px solid rgba(245, 166, 35, 0.2);
+  }
+
+  .promo-strip.sale {
+    background: linear-gradient(90deg, rgba(255, 95, 109, 0.15) 0%, rgba(255, 95, 109, 0.05) 100%);
+    color: var(--red);
+    border-bottom: 1px solid rgba(255, 95, 109, 0.2);
+  }
+
+  .promo-strip.no-promo {
+    background: transparent;
+    border-bottom: 1px solid var(--border);
+    color: transparent;
+    pointer-events: none;
+  }
+
+  .promo-icon {
+    font-size: 13px;
+  }
+
+  .promo-timer {
+    margin-left: auto;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  /* CARD IMAGE */
+  .card-img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    background: var(--bg3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 110%, var(--card-glow, transparent) 0%, transparent 70%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* CARD BODY */
+  .card-body {
+    padding: 14px 16px 10px;
+    flex: 1;
+  }
+
+  .card-category {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 5px;
+  }
+
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .card-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .card-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-price-orig {
+    font-size: 13px;
+    color: var(--text3);
+    text-decoration: line-through;
+  }
+
+  .card-discount-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255, 95, 109, 0.15);
+    color: var(--red);
+    margin-left: auto;
+  }
+
+  /* CARD STATUS */
+  .card-status {
+    font-size: 11px;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 6px;
+    margin-top: 8px;
+    margin-bottom: 2px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card-status.show { opacity: 1; }
+  .card-status.view-status { background: rgba(124,111,255,0.15); color: var(--accent); }
+  .card-status.cart-status { background: rgba(29,209,200,0.12); color: var(--teal); }
+  .card-status.buy-status { background: rgba(48,217,138,0.12); color: var(--green); }
+
+  /* CARD ACTIONS */
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 16px 14px;
+  }
+
+  .btn-cart, .btn-buy {
+    padding: 9px 6px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-cart {
+    background: var(--surface2);
+    color: var(--teal);
+    border: 1px solid rgba(29,209,200,0.25);
+  }
+
+  .btn-cart:hover {
+    background: rgba(29,209,200,0.18);
+    border-color: var(--teal);
+  }
+
+  .btn-buy {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-buy:hover {
+    background: var(--accent2);
+    transform: scale(1.02);
+  }
+
+  .btn-cart:active, .btn-buy:active {
+    transform: scale(0.97);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 64px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .sidebar-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+
+  /* STATS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat-box {
+    background: var(--bg2);
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .stat-num.c-purple { color: var(--accent); }
+  .stat-num.c-teal { color: var(--teal); }
+  .stat-num.c-green { color: var(--green); }
+  .stat-num.c-amber { color: var(--amber); }
+
+  /* AUTO GEN */
+  .autogen-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .btn-auto, .btn-stop {
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+  }
+
+  .btn-auto {
+    background: rgba(124,111,255,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(124,111,255,0.3);
+  }
+
+  .btn-auto.running {
+    background: rgba(124,111,255,0.3);
+    animation: borderPulse 1.5s infinite;
+  }
+
+  @keyframes borderPulse {
+    0%, 100% { border-color: rgba(124,111,255,0.3); }
+    50% { border-color: var(--accent); }
+  }
+
+  .btn-stop {
+    background: rgba(255, 95, 109, 0.1);
+    color: var(--red);
+    border: 1px solid rgba(255, 95, 109, 0.25);
+  }
+
+  .btn-stop:hover { background: rgba(255,95,109,0.2); }
+  .btn-auto:hover { background: rgba(124,111,255,0.25); }
+
+  .speed-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .speed-label { font-size: 12px; color: var(--text2); }
+
+  .speed-input {
+    flex: 1;
+    height: 4px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .speed-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    color: var(--accent);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  /* LOG */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 260px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+
+  .log-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .log-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .log-dot.view { background: var(--accent); }
+  .log-dot.add_to_cart { background: var(--teal); }
+  .log-dot.purchase { background: var(--green); }
+  .log-dot.error { background: var(--red); }
+
+  .log-text { color: var(--text2); line-height: 1.4; }
+  .log-text strong { color: var(--text); font-weight: 500; }
+  .log-time { margin-left: auto; color: var(--text3); font-size: 11px; flex-shrink: 0; }
+
+  /* TOAST */
+  .toast-area {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+    max-width: 280px;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(-8px) scale(0.95); }
+  }
+
+  .toast-icon { font-size: 16px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 4px; }
+
+  /* AUTO INDICATORS */
+  .auto-badge {
+    display: none;
+    font-size: 11px;
+    background: rgba(124,111,255,0.2);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-left: auto;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .auto-badge.show { display: flex; }
+  .auto-badge-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1s infinite;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    ShopPulse
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="auto-badge" id="autoBadge">
+      <div class="auto-badge-dot"></div>
+      Auto-generating
+    </div>
+    <div class="user-panel">
+      <div class="user-avatar" id="userAvatarEl">U1</div>
+      <span class="user-label">User</span>
+      <input class="user-id-input" type="number" id="userId" value="1" min="1" max="9999" title="Current User ID" />
+      <button class="btn-randomuser" onclick="randomUser()">Shuffle</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SHOP -->
+  <main class="shop">
+    <div class="shop-header">
+      <div>
+        <div class="shop-title">Featured Products</div>
+        <div class="shop-subtitle">Click any product to register a view &nbsp;·&nbsp; Use buttons to add to cart or purchase</div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterCat(this,'all')">All</button>
+      <button class="filter-btn" onclick="filterCat(this,'electronics')">Electronics</button>
+      <button class="filter-btn" onclick="filterCat(this,'fashion')">Fashion</button>
+      <button class="filter-btn" onclick="filterCat(this,'home')">Home</button>
+      <button class="filter-btn" onclick="filterCat(this,'sports')">Sports</button>
+      <button class="filter-btn" onclick="filterCat(this,'beauty')">Beauty</button>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- STATS -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Session Stats</div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num c-purple" id="statViews">0</div>
+          <div class="stat-label">Views</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num c-teal" id="statCarts">0</div>
+          <div class="stat-label">Add to Cart</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num c-green" id="statPurchases">0</div>
+          <div class="stat-label">Purchases</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num c-amber" id="statTotal">0</div>
+          <div class="stat-label">Total Events</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTO GENERATOR -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Auto Generator</div>
+      <div class="autogen-controls">
+        <button class="btn-auto" id="autoBtn" onclick="startAuto()">▶ Start Auto</button>
+        <button class="btn-stop" onclick="stopAuto()">■ Stop</button>
+      </div>
+      <div class="speed-row">
+        <span class="speed-label">Rate</span>
+        <input type="range" class="speed-input" id="speedRange" min="100" max="2000" value="500" step="100" oninput="updateSpeed()">
+        <span class="speed-val" id="speedVal">2/sec</span>
+      </div>
+    </div>
+
+    <!-- EVENT LOG -->
+    <div class="sidebar-section" style="flex:1;">
+      <div class="sidebar-section-title" style="display:flex;align-items:center;">
+        Event Log
+        <button onclick="clearLog()" style="margin-left:auto;background:transparent;border:none;color:var(--text3);font-size:12px;cursor:pointer;">Clear</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-area" id="toastArea"></div>
+
+<script>
+const PRODUCTS = [
+  { id:1, name:'AirPulse Pro Headphones', category:'electronics', price:149, origPrice:199, emoji:'🎧', glow:'rgba(124,111,255,0.6)'},
+  { id:2, name:'Ultrabook 14 Slim', category:'electronics', price:899, origPrice:null, emoji:'💻', glow:'rgba(29,209,200,0.5)' },
+  { id:3, name:'Nova Smartwatch Series 5', category:'electronics', price:249, origPrice:299, emoji:'⌚', glow:'rgba(245,166,35,0.5)' },
+  { id:4, name:'Luxe Running Shoes', category:'sports', price:119, origPrice:null, emoji:'👟', glow:'rgba(255,95,109,0.5)' },
+  { id:5, name:'Minimalist Leather Wallet', category:'fashion', price:59, origPrice:89, emoji:'👛', glow:'rgba(255,126,179,0.5)' },
+  { id:6, name:'Ceramic Pour-Over Set', category:'home', price:79, origPrice:null, emoji:'☕', glow:'rgba(245,166,35,0.45)' },
+  { id:7, name:'Vitamin C Serum Glow', category:'beauty', price:44, origPrice:58, emoji:'✨', glow:'rgba(29,209,200,0.4)' },
+  { id:8, name:'Yoga Mat Ultra Grip', category:'sports', price:65, origPrice:null, emoji:'🧘', glow:'rgba(48,217,138,0.4)' },
+  { id:9, name:'Retro Polaroid Camera', category:'electronics', price:99, origPrice:129, emoji:'📸', glow:'rgba(255,126,179,0.5)' },
+  { id:10, name:'Linen Duvet Cover Set', category:'home', price:89, origPrice:null, emoji:'🛏️', glow:'rgba(124,111,255,0.4)' },
+  { id:11, name:'Wireless Charging Pad', category:'electronics', price:39, origPrice:55, emoji:'⚡', glow:'rgba(245,166,35,0.5)' },
+  { id:12, name:'Trench Coat Classic', category:'fashion', price:185, origPrice:null, emoji:'🧥', glow:'rgba(255,95,109,0.45)' },
+  { id:13, name:'Face Roller Set', category:'beauty', price:28, origPrice:42, emoji:'💎', glow:'rgba(255,126,179,0.4)' },
+  { id:14, name:'Protein Shaker Bottle', category:'sports', price:22, origPrice:null, emoji:'🏋️', glow:'rgba(48,217,138,0.4)' },
+  { id:15, name:'Smart LED Strip Lights', category:'home', price:34, origPrice:49, emoji:'💡', glow:'rgba(29,209,200,0.45)' },
+  { id:16, name:'Oxford Canvas Tote', category:'fashion', price:45, origPrice:null, emoji:'👜', glow:'rgba(245,166,35,0.4)' },
+];
+
+const stats = { view:0, add_to_cart:0, purchase:0 };
+let autoInterval = null;
+let currentFilter = 'all';
+const cardStates = {}; // productId -> last event
+
+function getUserId() {
+  return parseInt(document.getElementById('userId').value) || 1;
+}
+
+function randomUser() {
+  const uid = Math.floor(Math.random() * 900) + 1;
+  document.getElementById('userId').value = uid;
+  updateAvatar(uid);
+  showToast('👤', `Switched to User #${uid}`);
+}
+
+function updateAvatar(uid) {
+  document.getElementById('userAvatarEl').textContent = 'U' + uid;
+}
+
+document.getElementById('userId').addEventListener('input', function() {
+  updateAvatar(this.value || '?');
+});
+
+function filterCat(btn, cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = cat;
+  renderGrid();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('productGrid');
+  const items = currentFilter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === currentFilter);
+  grid.innerHTML = '';
+  items.forEach(p => grid.appendChild(makeCard(p)));
+}
+
+function makeCard(p) {
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.id = 'card-' + p.id;
+
+  if (cardStates[p.id]) div.classList.add(cardStates[p.id].replace('add_to_cart','carted').replace('view','viewed').replace('purchase','purchased'));
+
+  div.style.setProperty('--card-glow', p.glow);
+
+  // Promo strip
+const promoHTML = `<div class="promo-strip no-promo"></div>`;
+
+  const discountBadge = p.discount ? `<span class="card-discount-badge">-${p.discount}%</span>` : '';
+  const origPriceHTML = p.origPrice ? `<span class="card-price-orig">$${p.origPrice}</span>` : '';
+
+  const lastState = cardStates[p.id];
+  const statusLabel = lastState === 'view' ? '👁 Viewed'
+    : lastState === 'add_to_cart' ? '🛒 In Cart'
+    : lastState === 'purchase' ? '✓ Purchased' : '';
+  const statusClass = lastState === 'view' ? 'view-status'
+    : lastState === 'add_to_cart' ? 'cart-status'
+    : lastState === 'purchase' ? 'buy-status' : '';
+
+  div.innerHTML = `
+    ${promoHTML}
+    <div class="card-img" style="--card-glow:${p.glow}">${p.emoji}</div>
+    <div class="card-body">
+      <div class="card-category">${p.category}</div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-price-row">
+        <div class="card-price">$${p.price}</div>
+        ${origPriceHTML}
+        ${discountBadge}
+      </div>
+      <div class="card-status ${statusClass} ${lastState ? 'show' : ''}" id="status-${p.id}">${statusLabel}</div>
+    </div>
+    <div class="card-actions">
+      <button class="btn-cart" onclick="event.stopPropagation();sendCartEvent('${p.id}','${p.name}')">🛒 Add to Cart</button>
+      <button class="btn-buy" onclick="event.stopPropagation();sendBuyEvent('${p.id}','${p.name}')">Buy Now</button>
+    </div>
+  `;
+
+  div.addEventListener('click', () => sendViewEvent(p.id, p.name));
+  return div;
+}
+
+function fetchFlashSales() {
+  fetch('/flash-sales')
+    .then(res => res.json())
+    .then(data => {
+
+      // clear all promos first
+      document.querySelectorAll('.promo-strip').forEach(el => {
+        el.className = 'promo-strip no-promo';
+        el.innerHTML = '';
+      });
+
+      // apply active flash sales
+      data.forEach(item => {
+        const card = document.getElementById('card-' + item.product_id);
+        if (!card) return;
+
+        const promo = card.querySelector('.promo-strip');
+
+        const min = Math.floor(item.seconds_left / 60);
+        const sec = item.seconds_left % 60;
+
+        promo.className = 'promo-strip flash';
+        promo.innerHTML = `⚡ Flash Sale — ${min}m ${sec}s left`;
+      });
+
+    });
+}
+
+setInterval(fetchFlashSales, 300000);
+
+function sendViewEvent(pid, name) {
+  sendEvent({ user_id: getUserId(), product_id: pid, event_type: 'view' }, name, 'view');
+}
+
+function sendCartEvent(pid, name) {
+  sendEvent({ user_id: getUserId(), product_id: pid, event_type: 'add_to_cart' }, name, 'add_to_cart');
+}
+
+function sendBuyEvent(pid, name) {
+  sendEvent({ user_id: getUserId(), product_id: pid, event_type: 'purchase' }, name, 'purchase');
+}
+
+function sendEvent(data, name, eventType) {
+  fetch('/create_event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.error) {
+      addLog(data.product_id, data.event_type, data.user_id, true);
+      showToast('⚠️', 'Error: ' + res.error);
+    } else {
+      markCardState(data.product_id, data.event_type);
+      addLog(data.product_id, data.event_type, data.user_id, false, name);
+      incrementStat(data.event_type);
+      if (eventType !== 'view' || !autoInterval) {
+        const icons = { view:'👁', add_to_cart:'🛒', purchase:'✅' };
+        const labels = { view:'Viewed', add_to_cart:'Added to cart', purchase:'Purchased' };
+        showToast(icons[eventType], `${labels[eventType]}: ${name || data.product_id}`);
+      }
+    }
+  })
+  .catch(() => {
+    // Simulate offline: still track locally
+    markCardState(data.product_id, data.event_type);
+    addLog(data.product_id, data.event_type, data.user_id, false, name);
+    incrementStat(data.event_type);
+  });
+}
+
+function markCardState(pid, eventType) {
+  cardStates[pid] = eventType;
+  const card = document.getElementById('card-' + pid);
+  if (!card) return;
+  card.classList.remove('viewed','carted','purchased');
+  if (eventType === 'view') card.classList.add('viewed');
+  if (eventType === 'add_to_cart') card.classList.add('carted');
+  if (eventType === 'purchase') card.classList.add('purchased');
+
+  const statusEl = card.querySelector(`#status-${pid}`);
+  if (statusEl) {
+    statusEl.className = 'card-status';
+    if (eventType === 'view') { statusEl.textContent = '👁 Viewed'; statusEl.classList.add('view-status','show'); }
+    if (eventType === 'add_to_cart') { statusEl.textContent = '🛒 In Cart'; statusEl.classList.add('cart-status','show'); }
+    if (eventType === 'purchase') { statusEl.textContent = '✓ Purchased'; statusEl.classList.add('buy-status','show'); }
+  }
+}
+
+function incrementStat(eventType) {
+  if (eventType === 'view') stats.view++;
+  if (eventType === 'add_to_cart') stats.add_to_cart++;
+  if (eventType === 'purchase') stats.purchase++;
+  document.getElementById('statViews').textContent = stats.view;
+  document.getElementById('statCarts').textContent = stats.add_to_cart;
+  document.getElementById('statPurchases').textContent = stats.purchase;
+  document.getElementById('statTotal').textContent = stats.view + stats.add_to_cart + stats.purchase;
+}
+
+function addLog(pid, eventType, uid, isError, name) {
+  const list = document.getElementById('logList');
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  const now = new Date();
+  const t = now.toTimeString().slice(0,8);
+  const labels = { view:'viewed', add_to_cart:'carted', purchase:'purchased' };
+  const label = isError ? 'error' : (labels[eventType] || eventType);
+  const displayName = name ? `<strong>${name.length > 18 ? name.slice(0,18)+'…' : name}</strong>` : `<strong>${pid}</strong>`;
+  item.innerHTML = `
+    <div class="log-dot ${isError ? 'error' : eventType}"></div>
+    <div class="log-text">User ${uid} ${label} ${displayName}</div>
+    <div class="log-time">${t}</div>
+  `;
+  list.insertBefore(item, list.firstChild);
+  if (list.children.length > 60) list.removeChild(list.lastChild);
+}
+
+function clearLog() {
+  document.getElementById('logList').innerHTML = '';
+}
+
+function showToast(icon, msg) {
+  const area = document.getElementById('toastArea');
+  if (area.children.length > 4) area.removeChild(area.firstChild);
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+  area.appendChild(t);
+  setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+}
+
+function updateSpeed() {
+  const ms = parseInt(document.getElementById('speedRange').value);
+  const rate = (1000 / ms).toFixed(1);
+  document.getElementById('speedVal').textContent = rate + '/sec';
+  if (autoInterval) {
+    clearInterval(autoInterval);
+    autoInterval = setInterval(autoTick, ms);
+  }
+}
+
+function autoTick() {
+  const eventTypes = ['view','view','view','view','view','view','view','view','add_to_cart','add_to_cart','add_to_cart','purchase'];
+  const p = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
+  const et = eventTypes[Math.floor(Math.random() * eventTypes.length)];
+  const uid = getUserId();
+  sendEvent({ user_id: uid, product_id: p.id, event_type: et }, p.name, et);
+}
+
+function startAuto() {
+  if (autoInterval) return;
+  const ms = parseInt(document.getElementById('speedRange').value);
+  autoInterval = setInterval(autoTick, ms);
+  document.getElementById('autoBtn').classList.add('running');
+  document.getElementById('autoBtn').textContent = '⏸ Running…';
+  document.getElementById('autoBadge').classList.add('show');
+}
+
+function stopAuto() {
+  clearInterval(autoInterval);
+  autoInterval = null;
+  document.getElementById('autoBtn').classList.remove('running');
+  document.getElementById('autoBtn').textContent = '▶ Start Auto';
+  document.getElementById('autoBadge').classList.remove('show');
+  showToast('■', 'Auto generation stopped');
+}
+
+// Init
+renderGrid();
+updateSpeed();
+fetchFlashSales(); 
+</script>
+</body>
+</html>
