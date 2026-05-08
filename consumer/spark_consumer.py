@@ -130,7 +130,7 @@ def write_to_postgres(batch_df, batch_id):
                 int(r["purchases"] or 0)
             )
             for r in rows
-            if (r["views"] or 0) > 4 and (r["purchases"] or 0) < 1
+            if (r["views"] or 0) > 100 and (r["purchases"] or 0) < 5
         ]
 
         cursor.executemany("""
