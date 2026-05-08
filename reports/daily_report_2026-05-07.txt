@@ -1,0 +1,28 @@
+======================================================================
+DAILY E-COMMERCE REPORT - 2026-05-07
+======================================================================
+
+TOP 5 PRODUCTS
+----------------------------------------------------------------------
+Product ID: 2    Category: Laptops             Views: 6
+Product ID: 5    Category: Phones              Views: 5
+Product ID: 8    Category: TV                  Views: 5
+Product ID: 6    Category: Cables              Views: 1
+Product ID: 7    Category: Cables              Views: 1
+
+USER SEGMENTS
+----------------------------------------------------------------------
+Buyer                    4 users
+Window Shopper           21 users
+
+CATEGORY CONVERSION RATE TABLE
+----------------------------------------------------------------------
+Category            Views       Purchases      Conversion %   
+----------------------------------------------------------------------
+Laptops             6           0              0.00%
+Wearables           0           0              0.00%
+Cameras             0           1              0.00%
+Phones              5           0              0.00%
+Cables              2           2              100.00%
+TV                  5           0              0.00%
+Batteries           0           1              0.00%

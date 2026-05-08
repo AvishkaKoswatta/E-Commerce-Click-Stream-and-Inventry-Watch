@@ -1,0 +1,30 @@
+======================================================================
+DAILY E-COMMERCE REPORT - 2026-05-08
+======================================================================
+
+TOP 5 PRODUCTS
+----------------------------------------------------------------------
+Product ID: 8    Category: TV                  Views: 11
+Product ID: 16   Category: Laptops             Views: 5
+Product ID: 2    Category: Laptops             Views: 4
+Product ID: 3    Category: Wearables           Views: 3
+Product ID: 5    Category: Phones              Views: 2
+
+USER SEGMENTS
+----------------------------------------------------------------------
+Buyer                    5 users
+Window Shopper           6 users
+
+CATEGORY CONVERSION RATE TABLE
+----------------------------------------------------------------------
+Category            Views       Purchases      Conversion %   
+----------------------------------------------------------------------
+Audio               2           2              100.00%
+Laptops             9           1              11.11%
+Wearables           3           1              33.33%
+Cameras             3           2              66.67%
+Phones              2           1              50.00%
+Cables              3           1              33.33%
+TV                  11          2              18.18%
+Radio               2           1              50.00%
+Batteries           1           1              100.00%

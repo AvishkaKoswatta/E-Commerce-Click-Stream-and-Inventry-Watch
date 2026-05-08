@@ -1,167 +1,3 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>User Event Simulator</title>
-
-    <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f8;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            width: 400px;
-            margin: auto;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        input, select {
-            width: 90%;
-            padding: 10px;
-            margin: 10px;
-        }
-
-        button {
-            padding: 10px 20px;
-            background: #007bff;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #0056b3;
-        }
-
-        #log {
-            margin-top: 20px;
-            text-align: left;
-            max-height: 200px;
-            overflow-y: auto;
-            font-size: 14px;
-        }
-
-        .success {
-            color: green;
-        }
-
-        .error {
-            color: red;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-    <h2>Event Generator</h2>
-
-    <input type="number" id="user_id" placeholder="User ID" />
-
-    <input type="text" id="product_id" placeholder="Product ID (e.g. product_1)" />
-
-    <select id="event_type">
-        <option value="view">View</option>
-        <option value="add_to_cart">Add to Cart</option>
-        <option value="purchase">Purchase</option>
-    </select>
-
-    <br>
-
-    <button onclick="sendEvent()">Send Event</button>
-    <button onclick="startAuto()">Auto Generate</button>
-    <button onclick="stopAuto()">Stop</button>
-
-    <div id="log"></div>
-</div>
-
-<script>
-    let interval = null;
-
-    function logMessage(msg, type="success") {
-        const log = document.getElementById("log");
-        const p = document.createElement("p");
-        p.className = type;
-        p.innerText = msg;
-        log.prepend(p);
-    }
-
-    function sendEvent() {
-        const data = {
-            user_id: parseInt(document.getElementById("user_id").value) || Math.floor(Math.random()*1000),
-            product_id: document.getElementById("product_id").value || "product_" + Math.floor(Math.random()*100),
-            event_type: document.getElementById("event_type").value
-        };
-
-        fetch("/create_event", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
-        })
-        .then(res => res.json())
-        .then(res => {
-            if (res.error) {
-                logMessage("Error: " + res.error, "error");
-            } else {
-                logMessage("✔ Event sent: " + JSON.stringify(data));
-            }
-        })
-        .catch(err => {
-            logMessage("Request failed", "error");
-        });
-    }
-
-    function startAuto() {
-        if (interval) return;
-
-        interval = setInterval(() => {
-            const eventTypes = ["view", "add_to_cart", "purchase"];
-            const weights = [0.8, 0.15, 0.05];
-
-            function weightedRandom() {
-                const r = Math.random();
-                if (r < weights[0]) return eventTypes[0];
-                if (r < weights[0] + weights[1]) return eventTypes[1];
-                return eventTypes[2];
-            }
-
-            const data = {
-                user_id: Math.floor(Math.random()*1000),
-                product_id: "product_" + Math.floor(Math.random()*100),
-                event_type: weightedRandom()
-            };
-
-            fetch("/create_event", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(data)
-            });
-
-        }, 200); // 5 events/sec
-    }
-
-    function stopAuto() {
-        clearInterval(interval);
-        interval = null;
-        logMessage("Auto generation stopped");
-    }
-</script>
-
-</body>
-</html> -->
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -284,9 +120,7 @@
     text-align: center;
   }
 
-  .user-id-input:focus {
-    color: var(--accent);
-  }
+  .user-id-input:focus { color: var(--accent); }
 
   .btn-randomuser {
     background: var(--surface2);
@@ -390,19 +224,10 @@
     box-shadow: 0 16px 40px rgba(0,0,0,0.4);
   }
 
-  .card.viewed {
-    border-color: rgba(124, 111, 255, 0.4);
-  }
+  .card.viewed { border-color: rgba(124, 111, 255, 0.4); }
+  .card.carted { border-color: rgba(29, 209, 200, 0.4); }
+  .card.purchased { border-color: rgba(48, 217, 138, 0.4); }
 
-  .card.carted {
-    border-color: rgba(29, 209, 200, 0.4);
-  }
-
-  .card.purchased {
-    border-color: rgba(48, 217, 138, 0.4);
-  }
-
-  /* PROMO BADGE */
   .promo-strip {
     padding: 7px 14px;
     min-height: 32px;
@@ -414,15 +239,9 @@
   }
 
   .promo-strip.flash {
-    background: linear-gradient(90deg, rgba(245, 166, 35, 0.18) 0%, rgba(245, 166, 35, 0.06) 100%);
+    background: linear-gradient(90deg, rgba(245,166,35,0.18) 0%, rgba(245,166,35,0.06) 100%);
     color: var(--amber);
-    border-bottom: 1px solid rgba(245, 166, 35, 0.2);
-  }
-
-  .promo-strip.sale {
-    background: linear-gradient(90deg, rgba(255, 95, 109, 0.15) 0%, rgba(255, 95, 109, 0.05) 100%);
-    color: var(--red);
-    border-bottom: 1px solid rgba(255, 95, 109, 0.2);
+    border-bottom: 1px solid rgba(245,166,35,0.2);
   }
 
   .promo-strip.no-promo {
@@ -432,17 +251,6 @@
     pointer-events: none;
   }
 
-  .promo-icon {
-    font-size: 13px;
-  }
-
-  .promo-timer {
-    margin-left: auto;
-    font-family: 'Syne', sans-serif;
-    font-size: 11px;
-    opacity: 0.8;
-  }
-
   /* CARD IMAGE */
   .card-img {
     width: 100%;
@@ -450,7 +258,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 64px;
     background: var(--bg3);
     position: relative;
     overflow: hidden;
@@ -461,8 +268,30 @@
     position: absolute;
     inset: 0;
     background: radial-gradient(circle at 50% 110%, var(--card-glow, transparent) 0%, transparent 70%);
-    opacity: 0.4;
+    opacity: 0.35;
     pointer-events: none;
+  }
+
+  .card-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    position: relative;
+    z-index: 1;
+    transition: transform 0.2s;
+  }
+
+  .card:hover .card-icon { transform: scale(1.08); }
+
+  .card-icon svg {
+    width: 36px;
+    height: 36px;
+    stroke-width: 1.5;
   }
 
   /* CARD BODY */
@@ -512,7 +341,7 @@
     font-weight: 600;
     padding: 2px 7px;
     border-radius: 6px;
-    background: rgba(255, 95, 109, 0.15);
+    background: rgba(255,95,109,0.15);
     color: var(--red);
     margin-left: auto;
   }
@@ -553,6 +382,10 @@
     border: none;
     transition: all 0.18s;
     letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
 
   .btn-cart {
@@ -576,9 +409,9 @@
     transform: scale(1.02);
   }
 
-  .btn-cart:active, .btn-buy:active {
-    transform: scale(0.97);
-  }
+  .btn-cart:active, .btn-buy:active { transform: scale(0.97); }
+
+  .btn-cart svg, .btn-buy svg { width: 14px; height: 14px; stroke-width: 2; }
 
   /* SIDEBAR */
   .sidebar {
@@ -682,9 +515,9 @@
   }
 
   .btn-stop {
-    background: rgba(255, 95, 109, 0.1);
+    background: rgba(255,95,109,0.1);
     color: var(--red);
-    border: 1px solid rgba(255, 95, 109, 0.25);
+    border: 1px solid rgba(255,95,109,0.25);
   }
 
   .btn-stop:hover { background: rgba(255,95,109,0.2); }
@@ -698,14 +531,7 @@
   }
 
   .speed-label { font-size: 12px; color: var(--text2); }
-
-  .speed-input {
-    flex: 1;
-    height: 4px;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
+  .speed-input { flex: 1; height: 4px; accent-color: var(--accent); cursor: pointer; }
   .speed-val {
     font-family: 'Syne', sans-serif;
     font-size: 12px;
@@ -785,25 +611,44 @@
     animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
     max-width: 280px;
   }
+.card-img.real-img {
+  width: 100%;
+  height: 180px;
+  border-radius: 0px;
+  overflow: hidden;
+  position: relative;
+  background: #111827;
+  box-shadow: 0 0 25px var(--card-glow);
+}
 
+.card-img.real-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.card:hover .card-img.real-img img {
+  transform: scale(1.05);
+}
   @keyframes toastIn {
     from { opacity: 0; transform: translateY(12px) scale(0.95); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   @keyframes toastOut {
-    from { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 1; }
     to { opacity: 0; transform: translateY(-8px) scale(0.95); }
   }
 
-  .toast-icon { font-size: 16px; }
+  .toast-icon { font-size: 16px; display: flex; align-items: center; }
+  .toast-icon svg { width: 16px; height: 16px; }
 
-  /* SCROLLBAR */
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 4px; }
 
-  /* AUTO INDICATORS */
   .auto-badge {
     display: none;
     font-size: 11px;
@@ -854,18 +699,22 @@
   <main class="shop">
     <div class="shop-header">
       <div>
-        <div class="shop-title">Featured Products</div>
+        <div class="shop-title">Electronics Store</div>
         <div class="shop-subtitle">Click any product to register a view &nbsp;·&nbsp; Use buttons to add to cart or purchase</div>
       </div>
     </div>
 
     <div class="filter-row">
       <button class="filter-btn active" onclick="filterCat(this,'all')">All</button>
-      <button class="filter-btn" onclick="filterCat(this,'electronics')">Electronics</button>
-      <button class="filter-btn" onclick="filterCat(this,'fashion')">Fashion</button>
-      <button class="filter-btn" onclick="filterCat(this,'home')">Home</button>
-      <button class="filter-btn" onclick="filterCat(this,'sports')">Sports</button>
-      <button class="filter-btn" onclick="filterCat(this,'beauty')">Beauty</button>
+      <button class="filter-btn" onclick="filterCat(this,'Audio')">Audio</button>
+      <button class="filter-btn" onclick="filterCat(this,'Laptops')">Laptops</button>
+      <button class="filter-btn" onclick="filterCat(this,'Wearables')">Wearables</button>
+      <button class="filter-btn" onclick="filterCat(this,'Cameras')">Cameras</button>
+      <button class="filter-btn" onclick="filterCat(this,'Phones')">Phones</button>
+      <button class="filter-btn" onclick="filterCat(this,'Cables')">Cables</button>
+      <button class="filter-btn" onclick="filterCat(this,'TV')">TVs</button>
+      <button class="filter-btn" onclick="filterCat(this,'Radio')">Radios</button>
+      <button class="filter-btn" onclick="filterCat(this,'Batteries')">Batteries</button>
     </div>
 
     <div class="product-grid" id="productGrid"></div>
@@ -873,8 +722,6 @@
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-
-    <!-- STATS -->
     <div class="sidebar-section">
       <div class="sidebar-section-title">Session Stats</div>
       <div class="stat-grid">
@@ -897,7 +744,6 @@
       </div>
     </div>
 
-    <!-- AUTO GENERATOR -->
     <div class="sidebar-section">
       <div class="sidebar-section-title">Auto Generator</div>
       <div class="autogen-controls">
@@ -911,7 +757,6 @@
       </div>
     </div>
 
-    <!-- EVENT LOG -->
     <div class="sidebar-section" style="flex:1;">
       <div class="sidebar-section-title" style="display:flex;align-items:center;">
         Event Log
@@ -919,37 +764,224 @@
       </div>
       <div class="log-list" id="logList"></div>
     </div>
-
   </aside>
 </div>
 
-<!-- TOASTS -->
 <div class="toast-area" id="toastArea"></div>
 
 <script>
+// SVG icons keyed by category
+const ICONS = {
+  Audio: `<svg viewBox="0 0 24 24" fill="none" stroke="#7c6fff" xmlns="http://www.w3.org/2000/svg">
+    <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+  </svg>`,
+
+  Laptops: `<svg viewBox="0 0 24 24" fill="none" stroke="#1dd1c8" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="3" width="20" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M2 20h20" stroke-linecap="round"/>
+  </svg>`,
+
+  Wearables: `<svg viewBox="0 0 24 24" fill="none" stroke="#f5a623" xmlns="http://www.w3.org/2000/svg">
+    <rect x="6" y="6" width="12" height="12" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9 6V4m6 2V4M9 18v2m6-2v2" stroke-linecap="round"/>
+    <path d="M12 10v2l1 1" stroke-linecap="round"/>
+  </svg>`,
+
+  Cameras: `<svg viewBox="0 0 24 24" fill="none" stroke="#ff7eb3" xmlns="http://www.w3.org/2000/svg">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="12" cy="13" r="4"/>
+  </svg>`,
+
+  Phones: `<svg viewBox="0 0 24 24" fill="none" stroke="#30d98a" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="2" width="14" height="20" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="12" cy="17" r="1" fill="#30d98a"/>
+  </svg>`,
+
+  Cables: `<svg viewBox="0 0 24 24" fill="none" stroke="#9a9eb0" xmlns="http://www.w3.org/2000/svg">
+    <path d="M7 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 7h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="7" y1="9" x2="17" y2="9" stroke-linecap="round"/>
+    <line x1="7" y1="12" x2="17" y2="12" stroke-linecap="round"/>
+    <line x1="7" y1="15" x2="17" y2="15" stroke-linecap="round"/>
+    <line x1="7" y1="5" x2="7" y2="7" stroke-linecap="round"/>
+    <line x1="17" y1="5" x2="17" y2="7" stroke-linecap="round"/>
+    <line x1="7" y1="17" x2="7" y2="19" stroke-linecap="round"/>
+    <line x1="17" y1="17" x2="17" y2="19" stroke-linecap="round"/>
+  </svg>`,
+
+  TV: `<svg viewBox="0 0 24 24" fill="none" stroke="#1dd1c8" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="4" width="20" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8 21h8M12 18v3" stroke-linecap="round"/>
+  </svg>`,
+
+  Radio: `<svg viewBox="0 0 24 24" fill="none" stroke="#f5a623" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="8" width="20" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6 8l8-6" stroke-linecap="round"/>
+    <circle cx="16" cy="15" r="3"/>
+    <line x1="5" y1="12" x2="5" y2="12" stroke-linecap="round" stroke-width="3"/>
+    <line x1="5" y1="16" x2="5" y2="16" stroke-linecap="round" stroke-width="3"/>
+  </svg>`,
+
+  Batteries: `<svg viewBox="0 0 24 24" fill="none" stroke="#30d98a" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="7" width="18" height="10" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 11v2" stroke-linecap="round" stroke-width="2"/>
+    <path d="M6 11h4M8 9v4" stroke-linecap="round"/>
+  </svg>`,
+};
+
 const PRODUCTS = [
-  { id:1, name:'AirPulse Pro Headphones', category:'electronics', price:149, origPrice:199, emoji:'🎧', glow:'rgba(124,111,255,0.6)'},
-  { id:2, name:'Ultrabook 14 Slim', category:'electronics', price:899, origPrice:null, emoji:'💻', glow:'rgba(29,209,200,0.5)' },
-  { id:3, name:'Nova Smartwatch Series 5', category:'electronics', price:249, origPrice:299, emoji:'⌚', glow:'rgba(245,166,35,0.5)' },
-  { id:4, name:'Luxe Running Shoes', category:'sports', price:119, origPrice:null, emoji:'👟', glow:'rgba(255,95,109,0.5)' },
-  { id:5, name:'Minimalist Leather Wallet', category:'fashion', price:59, origPrice:89, emoji:'👛', glow:'rgba(255,126,179,0.5)' },
-  { id:6, name:'Ceramic Pour-Over Set', category:'home', price:79, origPrice:null, emoji:'☕', glow:'rgba(245,166,35,0.45)' },
-  { id:7, name:'Vitamin C Serum Glow', category:'beauty', price:44, origPrice:58, emoji:'✨', glow:'rgba(29,209,200,0.4)' },
-  { id:8, name:'Yoga Mat Ultra Grip', category:'sports', price:65, origPrice:null, emoji:'🧘', glow:'rgba(48,217,138,0.4)' },
-  { id:9, name:'Retro Polaroid Camera', category:'electronics', price:99, origPrice:129, emoji:'📸', glow:'rgba(255,126,179,0.5)' },
-  { id:10, name:'Linen Duvet Cover Set', category:'home', price:89, origPrice:null, emoji:'🛏️', glow:'rgba(124,111,255,0.4)' },
-  { id:11, name:'Wireless Charging Pad', category:'electronics', price:39, origPrice:55, emoji:'⚡', glow:'rgba(245,166,35,0.5)' },
-  { id:12, name:'Trench Coat Classic', category:'fashion', price:185, origPrice:null, emoji:'🧥', glow:'rgba(255,95,109,0.45)' },
-  { id:13, name:'Face Roller Set', category:'beauty', price:28, origPrice:42, emoji:'💎', glow:'rgba(255,126,179,0.4)' },
-  { id:14, name:'Protein Shaker Bottle', category:'sports', price:22, origPrice:null, emoji:'🏋️', glow:'rgba(48,217,138,0.4)' },
-  { id:15, name:'Smart LED Strip Lights', category:'home', price:34, origPrice:49, emoji:'💡', glow:'rgba(29,209,200,0.45)' },
-  { id:16, name:'Oxford Canvas Tote', category:'fashion', price:45, origPrice:null, emoji:'👜', glow:'rgba(245,166,35,0.4)' },
+
+  {
+    id: 1,
+    name: 'AirPulse Pro Headphones',
+    category: 'Audio',
+    price: 149,
+    origPrice: 199,
+    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500'
+  },
+
+  {
+    id: 2,
+    name: 'Ultrabook 14 Slim',
+    category: 'Laptops',
+    price: 899,
+    origPrice: null,
+    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500'
+  },
+
+  {
+    id: 3,
+    name: 'Nova Smartwatch Series 5',
+    category: 'Wearables',
+    price: 249,
+    origPrice: 299,
+    image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500'
+  },
+
+  {
+    id: 4,
+    name: 'DSLR Pro 4K Camera',
+    category: 'Cameras',
+    price: 799,
+    origPrice: 999,
+    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500'
+  },
+
+  {
+    id: 5,
+    name: 'Galaxy Edge X12 Phone',
+    category: 'Phones',
+    price: 699,
+    origPrice: null,
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500'
+  },
+
+  {
+    id: 6,
+    name: 'USB-C PD 100W Cable 2m',
+    category: 'Cables',
+    price: 29,
+    origPrice: 49,
+    image: 'https://images.unsplash.com/photo-1639675960002-2f414c58ed79?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8dXNiLWMlMjBjYWJsZXxlbnwwfHwwfHx8MA%3D%3D'
+  },
+
+  {
+    id: 7,
+    name: 'HDMI 2.1 8K Cable',
+    category: 'Cables',
+    price: 39,
+    origPrice: null,
+    image: 'https://images.unsplash.com/photo-1555617981-dac3880eac6e?w=500'
+  },
+
+  {
+    id: 8,
+    name: 'QLED 55 Smart TV',
+    category: 'TV',
+    price: 649,
+    origPrice: 799,
+    image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?w=500'
+  },
+
+  {
+    id: 9,
+    name: 'Retro FM Desktop Radio',
+    category: 'Radio',
+    price: 89,
+    origPrice: null,
+    image: 'https://images.unsplash.com/photo-1777783577112-97d9ba648394?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fHBvcnRhYmxlJTIwcmFkaW98ZW58MHx8MHx8fDA%3D&w=500'
+  },
+
+  {
+    id: 10,
+    name: 'Portable Shortwave Radio',
+    category: 'Radio',
+    price: 119,
+    origPrice: 149,
+    image: 'https://images.unsplash.com/photo-1777978985736-7c0454d748d5?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8cG9ydGFibGUlMjByYWRpb3xlbnwwfHwwfHx8MA%3D%3D'
+  },
+
+  {
+    id: 11,
+    name: 'NitroX Gaming Phone',
+    category: 'Phones',
+    price: 549,
+    origPrice: null,
+    image: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=500'
+  },
+
+  {
+    id: 12,
+    name: '18650 Li-Ion Battery Pack',
+    category: 'Batteries',
+    price: 44,
+    origPrice: 58,
+    image: 'https://plus.unsplash.com/premium_photo-1773152018328-cf841d5884a5?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8MTg2NTAlMjBMaS1Jb24lMjBCYXR0ZXJ5JTIwUGFja3xlbnwwfHwwfHx8MA%3D%3D&w=500'
+  },
+
+  {
+    id: 13,
+    name: 'Mirrorless Camera Body',
+    category: 'Cameras',
+    price: 1099,
+    origPrice: 1299,
+    image: 'https://images.unsplash.com/photo-1510127034890-ba27508e9f1c?w=500'
+  },
+
+  {
+    id: 14,
+    name: 'Braided Micro-USB Cable',
+    category: 'Cables',
+    price: 14,
+    origPrice: null,
+    image: 'https://images.unsplash.com/photo-1595756630452-736bc8ef3693?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8QnJhaWRlZCUyME1pY3JvLVVTQiUyMENhYmxlfGVufDB8fDB8fHww%3D&w=500'
+  },
+
+  {
+    id: 15,
+    name: 'Wide-Angle Lens Kit',
+    category: 'Cameras',
+    price: 229,
+    origPrice: 289,
+    image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=500'
+  },
+
+  {
+    id: 16,
+    name: 'ProBook 16 Creator',
+    category: 'Laptops',
+    price: 1299,
+    origPrice: null,
+    image: 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8bGFwdG9wfGVufDB8fDB8fHww'
+  }
+
 ];
 
 const stats = { view:0, add_to_cart:0, purchase:0 };
 let autoInterval = null;
 let currentFilter = 'all';
-const cardStates = {}; // productId -> last event
+const cardStates = {};
 
 function getUserId() {
   return parseInt(document.getElementById('userId').value) || 1;
@@ -959,7 +991,7 @@ function randomUser() {
   const uid = Math.floor(Math.random() * 900) + 1;
   document.getElementById('userId').value = uid;
   updateAvatar(uid);
-  showToast('👤', `Switched to User #${uid}`);
+  showToast('user', `Switched to User #${uid}`);
 }
 
 function updateAvatar(uid) {
@@ -983,50 +1015,138 @@ function renderGrid() {
   grid.innerHTML = '';
   items.forEach(p => grid.appendChild(makeCard(p)));
 }
-
+const GLOW_BY_CAT = {
+  Audio: 'rgba(124,111,255,0.6)',
+  Laptops: 'rgba(29,209,200,0.5)',
+  Wearables: 'rgba(245,166,35,0.5)',
+  Cameras: 'rgba(255,126,179,0.5)',
+  Phones: 'rgba(48,217,138,0.5)',
+  Cables: 'rgba(154,158,176,0.4)',
+  TV: 'rgba(29,209,200,0.45)',
+  Radio: 'rgba(245,166,35,0.5)',
+  Batteries: 'rgba(48,217,138,0.5)',
+};
 function makeCard(p) {
+
   const div = document.createElement('div');
+
   div.className = 'card';
+
   div.id = 'card-' + p.id;
 
-  if (cardStates[p.id]) div.classList.add(cardStates[p.id].replace('add_to_cart','carted').replace('view','viewed').replace('purchase','purchased'));
+  const glow =
+    GLOW_BY_CAT[p.category] ||
+    'rgba(124,111,255,0.4)';
 
-  div.style.setProperty('--card-glow', p.glow);
+  div.style.setProperty('--card-glow', glow);
 
-  // Promo strip
-const promoHTML = `<div class="promo-strip no-promo"></div>`;
+  const state = cardStates[p.id];
 
-  const discountBadge = p.discount ? `<span class="card-discount-badge">-${p.discount}%</span>` : '';
-  const origPriceHTML = p.origPrice ? `<span class="card-price-orig">$${p.origPrice}</span>` : '';
+  if (state === 'view') div.classList.add('viewed');
+  if (state === 'add_to_cart') div.classList.add('carted');
+  if (state === 'purchase') div.classList.add('purchased');
 
-  const lastState = cardStates[p.id];
-  const statusLabel = lastState === 'view' ? '👁 Viewed'
-    : lastState === 'add_to_cart' ? '🛒 In Cart'
-    : lastState === 'purchase' ? '✓ Purchased' : '';
-  const statusClass = lastState === 'view' ? 'view-status'
-    : lastState === 'add_to_cart' ? 'cart-status'
-    : lastState === 'purchase' ? 'buy-status' : '';
+  const origPriceHTML = p.origPrice
+    ? `<span class="card-price-orig">$${p.origPrice}</span>`
+    : '';
+
+  const discountBadge = p.origPrice
+    ? `<span class="card-discount-badge">-${Math.round((1 - p.price/p.origPrice)*100)}%</span>`
+    : '';
+
+  const statusLabel =
+    state === 'view'
+      ? 'Viewed'
+      : state === 'add_to_cart'
+      ? 'In Cart'
+      : state === 'purchase'
+      ? 'Purchased'
+      : '';
+
+  const statusClass =
+    state === 'view'
+      ? 'view-status'
+      : state === 'add_to_cart'
+      ? 'cart-status'
+      : state === 'purchase'
+      ? 'buy-status'
+      : '';
+
+  const statusIcon =
+    state === 'view'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="11" height="11" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+      : state === 'add_to_cart'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="11" height="11" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`
+      : state === 'purchase'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="11" height="11" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`
+      : '';
 
   div.innerHTML = `
-    ${promoHTML}
-    <div class="card-img" style="--card-glow:${p.glow}">${p.emoji}</div>
-    <div class="card-body">
-      <div class="card-category">${p.category}</div>
-      <div class="card-name">${p.name}</div>
-      <div class="card-price-row">
-        <div class="card-price">$${p.price}</div>
-        ${origPriceHTML}
-        ${discountBadge}
-      </div>
-      <div class="card-status ${statusClass} ${lastState ? 'show' : ''}" id="status-${p.id}">${statusLabel}</div>
+
+    <div class="promo-strip no-promo"></div>
+
+    <div class="card-img real-img">
+      <img 
+    src="${p.image}"
+    alt="${p.name}"
+      >
     </div>
+
+    <div class="card-body">
+
+      <div class="card-category">
+        ${p.category}
+      </div>
+
+      <div class="card-name">
+        ${p.name}
+      </div>
+
+      <div class="card-price-row">
+
+        <div class="card-price">
+          $${p.price}
+        </div>
+
+        ${origPriceHTML}
+
+        ${discountBadge}
+
+      </div>
+
+      <div
+        class="card-status ${statusClass} ${state ? 'show' : ''}"
+        id="status-${p.id}"
+      >
+        ${statusIcon} ${statusLabel}
+      </div>
+
+    </div>
+
     <div class="card-actions">
-      <button class="btn-cart" onclick="event.stopPropagation();sendCartEvent('${p.id}','${p.name}')">🛒 Add to Cart</button>
-      <button class="btn-buy" onclick="event.stopPropagation();sendBuyEvent('${p.id}','${p.name}')">Buy Now</button>
+
+      <button
+        class="btn-cart"
+        onclick="event.stopPropagation();sendCartEvent(${p.id},'${p.name.replace(/'/g,"\\'")}')"
+      >
+        Cart
+      </button>
+
+      <button
+        class="btn-buy"
+        onclick="event.stopPropagation();sendBuyEvent(${p.id},'${p.name.replace(/'/g,"\\'")}')"
+      >
+        Buy
+      </button>
+
     </div>
   `;
 
-  div.addEventListener('click', () => sendViewEvent(p.id, p.name));
+  div.addEventListener(
+    'click',
+    () => sendViewEvent(p.id, p.name)
+  );
+
   return div;
 }
 
@@ -1034,28 +1154,20 @@ function fetchFlashSales() {
   fetch('/flash-sales')
     .then(res => res.json())
     .then(data => {
-
-      // clear all promos first
       document.querySelectorAll('.promo-strip').forEach(el => {
         el.className = 'promo-strip no-promo';
         el.innerHTML = '';
       });
-
-      // apply active flash sales
       data.forEach(item => {
         const card = document.getElementById('card-' + item.product_id);
         if (!card) return;
-
         const promo = card.querySelector('.promo-strip');
-
         const min = Math.floor(item.seconds_left / 60);
         const sec = item.seconds_left % 60;
-
         promo.className = 'promo-strip flash';
         promo.innerHTML = `⚡ Flash Sale — ${min}m ${sec}s left`;
       });
-
-    });
+    }).catch(() => {});
 }
 
 setInterval(fetchFlashSales, 300000);
@@ -1082,20 +1194,18 @@ function sendEvent(data, name, eventType) {
   .then(res => {
     if (res.error) {
       addLog(data.product_id, data.event_type, data.user_id, true);
-      showToast('⚠️', 'Error: ' + res.error);
+      showToast('error', 'Error: ' + res.error);
     } else {
       markCardState(data.product_id, data.event_type);
       addLog(data.product_id, data.event_type, data.user_id, false, name);
       incrementStat(data.event_type);
       if (eventType !== 'view' || !autoInterval) {
-        const icons = { view:'👁', add_to_cart:'🛒', purchase:'✅' };
         const labels = { view:'Viewed', add_to_cart:'Added to cart', purchase:'Purchased' };
-        showToast(icons[eventType], `${labels[eventType]}: ${name || data.product_id}`);
+        showToast(eventType, `${labels[eventType]}: ${name || data.product_id}`);
       }
     }
   })
   .catch(() => {
-    // Simulate offline: still track locally
     markCardState(data.product_id, data.event_type);
     addLog(data.product_id, data.event_type, data.user_id, false, name);
     incrementStat(data.event_type);
@@ -1114,9 +1224,18 @@ function markCardState(pid, eventType) {
   const statusEl = card.querySelector(`#status-${pid}`);
   if (statusEl) {
     statusEl.className = 'card-status';
-    if (eventType === 'view') { statusEl.textContent = '👁 Viewed'; statusEl.classList.add('view-status','show'); }
-    if (eventType === 'add_to_cart') { statusEl.textContent = '🛒 In Cart'; statusEl.classList.add('cart-status','show'); }
-    if (eventType === 'purchase') { statusEl.textContent = '✓ Purchased'; statusEl.classList.add('buy-status','show'); }
+    if (eventType === 'view') {
+      statusEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="11" height="11" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Viewed`;
+      statusEl.classList.add('view-status','show');
+    }
+    if (eventType === 'add_to_cart') {
+      statusEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="11" height="11" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> In Cart`;
+      statusEl.classList.add('cart-status','show');
+    }
+    if (eventType === 'purchase') {
+      statusEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="11" height="11" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Purchased`;
+      statusEl.classList.add('buy-status','show');
+    }
   }
 }
 
@@ -1138,7 +1257,7 @@ function addLog(pid, eventType, uid, isError, name) {
   const t = now.toTimeString().slice(0,8);
   const labels = { view:'viewed', add_to_cart:'carted', purchase:'purchased' };
   const label = isError ? 'error' : (labels[eventType] || eventType);
-  const displayName = name ? `<strong>${name.length > 18 ? name.slice(0,18)+'…' : name}</strong>` : `<strong>${pid}</strong>`;
+  const displayName = name ? `<strong>${name.length > 18 ? name.slice(0,18)+'…' : name}</strong>` : `<strong>P${pid}</strong>`;
   item.innerHTML = `
     <div class="log-dot ${isError ? 'error' : eventType}"></div>
     <div class="log-text">User ${uid} ${label} ${displayName}</div>
@@ -1152,11 +1271,21 @@ function clearLog() {
   document.getElementById('logList').innerHTML = '';
 }
 
-function showToast(icon, msg) {
+// Toast SVG icons
+const TOAST_ICONS = {
+  view: `<svg viewBox="0 0 24 24" fill="none" stroke="#7c6fff" width="16" height="16" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  add_to_cart: `<svg viewBox="0 0 24 24" fill="none" stroke="#1dd1c8" width="16" height="16" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke-linecap="round"/></svg>`,
+  purchase: `<svg viewBox="0 0 24 24" fill="none" stroke="#30d98a" width="16" height="16" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
+  error: `<svg viewBox="0 0 24 24" fill="none" stroke="#ff5f6d" width="16" height="16" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" fill="none" stroke="#9a9eb0" width="16" height="16" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+};
+
+function showToast(type, msg) {
   const area = document.getElementById('toastArea');
   if (area.children.length > 4) area.removeChild(area.firstChild);
   const t = document.createElement('div');
   t.className = 'toast';
+  const icon = TOAST_ICONS[type] || TOAST_ICONS['user'];
   t.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
   area.appendChild(t);
   setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
@@ -1176,8 +1305,7 @@ function autoTick() {
   const eventTypes = ['view','view','view','view','view','view','view','view','add_to_cart','add_to_cart','add_to_cart','purchase'];
   const p = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
   const et = eventTypes[Math.floor(Math.random() * eventTypes.length)];
-  const uid = getUserId();
-  sendEvent({ user_id: uid, product_id: p.id, event_type: et }, p.name, et);
+  sendEvent({ user_id: getUserId(), product_id: p.id, event_type: et }, p.name, et);
 }
 
 function startAuto() {
@@ -1195,13 +1323,13 @@ function stopAuto() {
   document.getElementById('autoBtn').classList.remove('running');
   document.getElementById('autoBtn').textContent = '▶ Start Auto';
   document.getElementById('autoBadge').classList.remove('show');
-  showToast('■', 'Auto generation stopped');
+  showToast('error', 'Auto generation stopped');
 }
 
 // Init
 renderGrid();
 updateSpeed();
-fetchFlashSales(); 
+fetchFlashSales();
 </script>
 </body>
 </html>
